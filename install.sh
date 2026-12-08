@@ -6,12 +6,14 @@ ALIAS_DEFINITION='!f() {
     output_dir="$root/.snapshots"
     ref="HEAD"
     delete=false
+    uninstall=false
 
     # parse options
-    while getopts "dr:" opt; do
+    while getopts "dr:u" opt; do
         case $opt in
             d) delete=true ;;
             r) ref=$OPTARG ;;
+            u) uninstall=true ;;
             \?) echo "invalid option: -$OPTARG" >&2; return 1 ;;
         esac
     done
@@ -53,6 +55,15 @@ ALIAS_DEFINITION='!f() {
         return 0
     fi
 
+    if [ "$uninstall" = true ]; then
+        if git config --global --unset alias.snap 2>/dev/null; then
+            echo "git snap alias has been uninstalled from the global git config"
+        else
+            echo "nothing to uninstall: alias.snap is not set in the global git config"
+        fi
+        return 0
+    fi
+
     rm -rf "$output_dir"
     mkdir -p "$output_dir"
     add_to_gitignore
@@ -82,6 +93,7 @@ install_git_alias() {
     echo "  git snap             # export HEAD history to .snapshots/ (project root)"
     echo "  git snap -r main     # export history from a specific ref/branch"
     echo "  git snap -d          # delete .snapshots/ and remove it from .gitignore"
+    echo "  git snap -u          # uninstall the alias from the global git config"
 }
 
 # Run the installation
